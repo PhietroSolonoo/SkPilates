@@ -215,8 +215,8 @@ O sistema trata dados pessoais e dados sensíveis de saúde. Decisões registrad
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/<seu-usuario>/<seu-repo>.git
-cd <seu-repo>
+https://github.com/PhietroSolonoo/SkPilates.git
+cd SkPilates
 ```
 
 ### 2. Banco de dados
@@ -482,6 +482,6 @@ Os dados exibidos em demonstração são fictícios.
 
 ## Autor
 
-**Pietro Solon Oliveira**
+**Phietro Solon Oliveira**
 
 - GitHub: [@PhietroSolonoo](https://github.com/PhietroSolonoo)
