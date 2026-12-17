@@ -5,6 +5,7 @@ import RecuperarSenha from './pages/RecuperarSenha';
 import CadastroAluno from './pages/CadastroAluno';
 import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
 import HistoricoAcessos from './pages/HistoricoAcessos';
+import RotaProtegida from './components/RotaProtegida';
 
 function App() {
   return (
@@ -14,7 +15,15 @@ function App() {
       <Route path="/recuperar-senha" element={<RecuperarSenha />} />
       <Route path="/cadastro-aluno" element={<CadastroAluno />} />
       <Route path="/privacidade" element={<PoliticaPrivacidade />} />
-      <Route path="/historico-acessos" element={<HistoricoAcessos />} />
+
+      <Route
+        path="/historico-acessos"
+        element={
+          <RotaProtegida papeis={['administrador', 'instrutor', 'aluno']}>
+            <HistoricoAcessos />
+          </RotaProtegida>
+        }
+      />
     </Routes>
   );
 }

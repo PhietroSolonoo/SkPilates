@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { api, obterMensagemErro } from '../lib/api';
 
 function calcularIdade(dataNascimento: string): number | null {
   if (!dataNascimento) return null;
@@ -13,6 +14,8 @@ function calcularIdade(dataNascimento: string): number | null {
 }
 
 export default function CadastroAluno() {
+  const navigate = useNavigate();
+
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [telefone, setTelefone] = useState('');
@@ -22,30 +25,50 @@ export default function CadastroAluno() {
   const [dadosSaude, setDadosSaude] = useState('');
   const [aceiteLgpd, setAceiteLgpd] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [mensagem, setMensagem] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(false);
 
   const idade = useMemo(() => calcularIdade(dataNascimento), [dataNascimento]);
   const menorDeIdade = idade !== null && idade < 18;
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErro(null);
-    setMensagem(null);
 
     if (!aceiteLgpd) {
-      setErro('É necessário aceitar a Política de Privacidade para continuar.');
+      setErro('E necessario aceitar a Politica de Privacidade para continuar.');
       return;
     }
 
     if (menorDeIdade && (!responsavelNome.trim() || !responsavelTelefone.trim())) {
-      setErro('Para alunos menores de 18 anos, informe nome e telefone do responsável.');
+      setErro('Para alunos menores de 18 anos, informe nome e telefone do responsavel.');
       return;
     }
 
-    // Aqui entra a chamada à API no item 3 (POST /alunos).
-    setMensagem(
-      'Cadastro validado no cliente. O envio à API será conectado no item 3.'
-    );
+    setCarregando(true);
+    try {
+      await api.post('/alunos', {
+        nome: nome.trim(),
+        email: email.trim(),
+        telefone: telefone.trim() || null,
+        dataNascimento: dataNascimento || null,
+        responsavelNome: responsavelNome.trim() || null,
+        responsavelTelefone: responsavelTelefone.trim() || null,
+        dadosSaude: dadosSaude.trim() || null,
+        aceiteLgpd,
+      });
+
+      navigate('/login', {
+        state: {
+          mensagem:
+            'Cadastro criado. Voce recebera as instrucoes de primeiro acesso por e-mail.',
+        },
+        replace: true,
+      });
+    } catch (err) {
+      setErro(obterMensagemErro(err));
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -57,7 +80,7 @@ export default function CadastroAluno() {
         </div>
 
         <p className="auth-subtitulo">
-          Preencha os dados. Campos com * são obrigatórios.
+          Preencha os dados. Campos com * sao obrigatorios.
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -110,20 +133,20 @@ export default function CadastroAluno() {
 
           {menorDeIdade && (
             <fieldset className="grupo-menor">
-              <legend>Dados do responsável legal (aluno menor de 18 anos)</legend>
+              <legend>Dados do responsavel legal (aluno menor de 18 anos)</legend>
               <div className="campo-grid">
                 <label className="campo">
-                  <span>Nome do responsável *</span>
+                  <span>Nome do responsavel *</span>
                   <input
                     type="text"
                     required
                     value={responsavelNome}
                     onChange={(e) => setResponsavelNome(e.target.value)}
-                    placeholder="Nome do responsável"
+                    placeholder="Nome do responsavel"
                   />
                 </label>
                 <label className="campo">
-                  <span>Telefone do responsável *</span>
+                  <span>Telefone do responsavel *</span>
                   <input
                     type="tel"
                     required
@@ -137,16 +160,16 @@ export default function CadastroAluno() {
           )}
 
           <label className="campo">
-            <span>Dados de saúde e observações (opcional)</span>
+            <span>Dados de saude e observacoes (opcional)</span>
             <textarea
               rows={3}
               value={dadosSaude}
               onChange={(e) => setDadosSaude(e.target.value)}
-              placeholder="Lesões, restrições médicas, condições que o instrutor precise saber..."
+              placeholder="Lesoes, restricoes medicas, condicoes que o instrutor precise saber..."
             />
             <small className="campo-ajuda">
-              Dado sensível (LGPD). Coletamos apenas o necessário para sua segurança nas aulas,
-              criptografado no servidor. Você pode corrigir ou excluir depois.
+              Dado sensivel (LGPD). Coletamos apenas o necessario para sua seguranca
+              nas aulas, criptografado no servidor. Voce pode corrigir ou excluir depois.
             </small>
           </label>
 
@@ -158,21 +181,24 @@ export default function CadastroAluno() {
             />
             <span>
               Li e aceito a{' '}
-              <Link to="/privacidade">Política de Privacidade</Link> e autorizo o
+              <Link to="/privacidade">Politica de Privacidade</Link> e autorizo o
               tratamento dos meus dados para as finalidades descritas. *
             </span>
           </label>
 
           {erro && <p className="auth-erro">{erro}</p>}
-          {mensagem && <p className="auth-mensagem">{mensagem}</p>}
 
-          <button type="submit" className="botao-oliva botao-bloco">
-            Criar cadastro
+          <button
+            type="submit"
+            className="botao-oliva botao-bloco"
+            disabled={carregando}
+          >
+            {carregando ? 'Enviando...' : 'Criar cadastro'}
           </button>
         </form>
 
         <div className="auth-links auth-links-centro">
-          <Link to="/login">Já tenho conta — voltar ao login</Link>
+          <Link to="/login">Ja tenho conta — voltar ao login</Link>
         </div>
       </div>
     </main>
