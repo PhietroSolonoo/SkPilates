@@ -39,7 +39,7 @@ async function paraBuffer(
   if (typeof (valor as { getData?: unknown }).getData === 'function') {
     return (await (valor as oracledb.Lob).getData()) as Buffer;
   }
-  return valor as Buffer;
+  return valor as unknown as Buffer;
 }
 
 export async function criarUsuarioAluno(
