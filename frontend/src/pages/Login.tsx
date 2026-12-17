@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth, type PapelUsuario } from '../contexts/AuthContext';
 import { obterMensagemErro } from '../lib/api';
+
+function rotaInicialPorPapel(papel: PapelUsuario): string {
+  if (papel === 'aluno') return '/area-aluno';
+  return '/historico-acessos';
+}
 
 export default function Login() {
   const navigate = useNavigate();
@@ -28,7 +33,8 @@ export default function Login() {
         setDesafioMfa(resultado.desafioMfa);
         return;
       }
-      navigate('/historico-acessos', { replace: true });
+      const papel = resultado.usuario?.papel ?? 'aluno';
+      navigate(rotaInicialPorPapel(papel), { replace: true });
     } catch (err) {
       setErro(obterMensagemErro(err));
     } finally {
@@ -46,8 +52,8 @@ export default function Login() {
         setErro('Desafio MFA ausente. Tente fazer login novamente.');
         return;
       }
-      await validarMfa(desafioMfa, codigoMfa);
-      navigate('/historico-acessos', { replace: true });
+      const usuario = await validarMfa(desafioMfa, codigoMfa);
+      navigate(rotaInicialPorPapel(usuario.papel), { replace: true });
     } catch (err) {
       setErro(obterMensagemErro(err));
     } finally {

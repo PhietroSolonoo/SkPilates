@@ -5,6 +5,7 @@ import RecuperarSenha from './pages/RecuperarSenha';
 import CadastroAluno from './pages/CadastroAluno';
 import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
 import HistoricoAcessos from './pages/HistoricoAcessos';
+import AreaAluno from './pages/AreaAluno';
 import RotaProtegida from './components/RotaProtegida';
 
 function App() {
@@ -21,6 +22,15 @@ function App() {
         element={
           <RotaProtegida papeis={['administrador', 'instrutor', 'aluno']}>
             <HistoricoAcessos />
+          </RotaProtegida>
+        }
+      />
+
+      <Route
+        path="/area-aluno"
+        element={
+          <RotaProtegida papeis={['aluno']}>
+            <AreaAluno />
           </RotaProtegida>
         }
       />
