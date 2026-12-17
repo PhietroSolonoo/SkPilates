@@ -11,6 +11,7 @@ import { turmasRoutes } from './modules/turmas/turmas.routes.js';
 import { aulasRoutes } from './modules/aulas/aulas.routes.js';
 import { matriculasRoutes } from './modules/matriculas/matriculas.routes.js';
 import { presencasRoutes } from './modules/presencas/presencas.routes.js';
+import { reposicoesRoutes } from './modules/reposicoes/reposicoes.routes.js';
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -56,6 +57,7 @@ export async function buildApp() {
   await app.register(aulasRoutes, { prefix: '/aulas' });
   await app.register(matriculasRoutes, { prefix: '/matriculas' });
   await app.register(presencasRoutes, { prefix: '/presencas' });
+  await app.register(reposicoesRoutes, { prefix: '/reposicoes' });
 
   return app;
 }
