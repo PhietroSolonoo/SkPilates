@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "latest",
+    "@types/oracledb": "^26.1.0",
     "tsx": "latest",
     "typescript": "latest",
     "vitest": "latest"
