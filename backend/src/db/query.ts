@@ -12,6 +12,7 @@ export interface ResultadoConsulta<T> {
 
 const OPCOES_BASE = {
   outFormat: oracledb.OUT_FORMAT_OBJECT,
+  fetchAsBuffer: [oracledb.DB_TYPE_BLOB],
 };
 
 export async function executarNaConexao<T = Record<string, unknown>>(

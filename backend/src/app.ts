@@ -5,6 +5,7 @@ import { registrarHandlerErros } from './lib/errors.js';
 import authPlugin from './plugins/auth.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { sessionsRoutes } from './modules/auth/sessions.routes.js';
+import { alunosRoutes } from './modules/alunos/alunos.routes.js';
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -44,6 +45,7 @@ export async function buildApp() {
 
   await app.register(authRoutes, { prefix: '/auth' });
   await app.register(sessionsRoutes, { prefix: '/sessoes' });
+  await app.register(alunosRoutes, { prefix: '/alunos' });
 
   return app;
 }
