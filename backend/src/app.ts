@@ -1,8 +1,11 @@
 import Fastify from 'fastify';
 import { obterPool } from './db/pool.js';
+import { registrarHandlerErros } from './lib/errors.js';
 
 export function buildApp() {
   const app = Fastify({ logger: true });
+
+  registrarHandlerErros(app);
 
   app.get('/health', async () => {
     return { status: 'ok', timestamp: new Date().toISOString() };
@@ -31,6 +34,8 @@ export function buildApp() {
       });
     }
   });
+
+ 
 
   return app;
 }
