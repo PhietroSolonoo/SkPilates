@@ -6,7 +6,7 @@ import { inicializarPool, fecharPool } from './db/pool.js';
 async function main() {
   await inicializarPool();
 
-  const app = buildApp();
+  const app = await buildApp();
 
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
 

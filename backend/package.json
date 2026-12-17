@@ -17,6 +17,7 @@
     "argon2": "latest",
     "dotenv": "latest",
     "fastify": "latest",
+    "fastify-plugin": "^6.0.1",
     "oracledb": "latest",
     "otplib": "^12.0.1",
     "zod": "latest"

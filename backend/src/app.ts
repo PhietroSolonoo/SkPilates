@@ -1,11 +1,16 @@
 import Fastify from 'fastify';
+import cookie from '@fastify/cookie';
 import { obterPool } from './db/pool.js';
 import { registrarHandlerErros } from './lib/errors.js';
+import authPlugin from './plugins/auth.js';
 
-export function buildApp() {
+export async function buildApp() {
   const app = Fastify({ logger: true });
 
   registrarHandlerErros(app);
+
+  await app.register(cookie);
+  await app.register(authPlugin);
 
   app.get('/health', async () => {
     return { status: 'ok', timestamp: new Date().toISOString() };
@@ -34,8 +39,6 @@ export function buildApp() {
       });
     }
   });
-
- 
 
   return app;
 }
