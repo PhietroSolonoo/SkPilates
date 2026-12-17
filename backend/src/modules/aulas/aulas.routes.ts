@@ -45,6 +45,15 @@ export async function aulasRoutes(app: FastifyInstance): Promise<void> {
   );
 
   app.get(
+    '/minhas',
+    { preHandler: [app.autenticar, app.exigirPapel('aluno')] },
+    async (request) => {
+      const aulas = await aulasService.listarMinhasAulas(solicitante(request));
+      return { aulas };
+    }
+  );
+
+  app.get(
     '/:id',
     { preHandler: [app.autenticar] },
     async (request) => {

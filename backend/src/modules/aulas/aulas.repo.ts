@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import oracledb from 'oracledb';
 import { executar, executarNaConexao } from '../../db/query.js';
+import type { StatusPresenca } from '../presencas/presencas.repo.js';
 
 export type StatusAula = 'agendada' | 'realizada' | 'cancelada';
 
@@ -13,6 +14,11 @@ export interface AulaRow {
   STATUS: StatusAula;
   CRIADO_EM: Date;
   ATUALIZADO_EM: Date;
+}
+
+export interface AulaComPresencaRow extends AulaRow {
+  PRESENCA_ID: string | null;
+  PRESENCA_STATUS: StatusPresenca | null;
 }
 
 export interface OcupacaoAulaRow {
@@ -89,6 +95,28 @@ export async function listarAulasDoInstrutor(
        ${where}
       ORDER BY a.data, t.horario_inicio`,
     binds
+  );
+  return resultado.linhas;
+}
+
+export async function listarAulasDoAluno(
+  usuarioId: string
+): Promise<AulaComPresencaRow[]> {
+  const resultado = await executar<AulaComPresencaRow>(
+    `SELECT a.id, a.turma_id, t.nome AS turma_nome,
+            i.nome AS instrutor_nome, a.data, a.status,
+            a.criado_em, a.atualizado_em,
+            p.id AS presenca_id, p.status AS presenca_status
+       FROM aulas a
+       JOIN turmas t ON t.id = a.turma_id
+       JOIN instrutores i ON i.id = t.instrutor_id
+       JOIN matriculas m ON m.turma_id = t.id AND m.ativo = 1
+       JOIN alunos al ON al.id = m.aluno_id
+       LEFT JOIN presencas p ON p.aula_id = a.id AND p.aluno_id = al.id
+      WHERE al.usuario_id = :usuario_id
+        AND a.data >= TRUNC(SYSDATE)
+      ORDER BY a.data, t.horario_inicio`,
+    { usuario_id: usuarioId }
   );
   return resultado.linhas;
 }

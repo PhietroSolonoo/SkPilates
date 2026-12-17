@@ -13,11 +13,13 @@ import {
   buscarOcupacaoAula,
   criarAula as criarAulaRepo,
   listarAulas as listarAulasRepo,
+  listarAulasDoAluno,
   listarAulasDoInstrutor,
   type AulaRow,
   type FiltrosAula,
   type StatusAula,
 } from './aulas.repo.js';
+import type { StatusPresenca } from '../presencas/presencas.repo.js';
 
 export interface Solicitante {
   id: string;
@@ -31,6 +33,11 @@ export interface AulaPublica {
   instrutorNome: string;
   data: Date;
   status: StatusAula;
+}
+
+export interface AulaDoAlunoPublica extends AulaPublica {
+  presencaId: string | null;
+  presencaStatus: StatusPresenca | null;
 }
 
 export interface CriarAulaInput {
@@ -83,12 +90,29 @@ export async function listarAulas(
   solicitante: Solicitante,
   filtros: FiltrosAula
 ): Promise<AulaPublica[]> {
+  if (solicitante.papel === 'aluno') {
+    throw new ErroPermissao('Alunos devem usar GET /aulas/minhas');
+  }
   if (solicitante.papel === 'instrutor') {
     const rows = await listarAulasDoInstrutor(solicitante.id, filtros);
     return rows.map(mapear);
   }
   const rows = await listarAulasRepo(filtros);
   return rows.map(mapear);
+}
+
+export async function listarMinhasAulas(
+  solicitante: Solicitante
+): Promise<AulaDoAlunoPublica[]> {
+  if (solicitante.papel !== 'aluno') {
+    throw new ErroPermissao('Apenas alunos usam esta listagem');
+  }
+  const rows = await listarAulasDoAluno(solicitante.id);
+  return rows.map((r) => ({
+    ...mapear(r),
+    presencaId: r.PRESENCA_ID ?? null,
+    presencaStatus: r.PRESENCA_STATUS ?? null,
+  }));
 }
 
 export async function buscarAula(
