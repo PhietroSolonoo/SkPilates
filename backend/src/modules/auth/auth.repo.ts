@@ -258,3 +258,26 @@ export async function contarTentativasFalhasRecentes(
   );
   return resultado.linhas[0]?.TOTAL ?? 0;
 }
+
+export async function buscarSessaoPorId(
+  sessaoId: string
+): Promise<SessaoRow | null> {
+  const resultado = await executar<SessaoRow>(
+    `SELECT id, usuario_id, token_hash, expira_em, ip, user_agent,
+            revogado_em, criado_em
+       FROM sessoes
+      WHERE id = :id`,
+    { id: sessaoId }
+  );
+  return resultado.linhas[0] ?? null;
+}
+
+export async function listarTodasSessoes(): Promise<SessaoRow[]> {
+  const resultado = await executar<SessaoRow>(
+    `SELECT id, usuario_id, token_hash, expira_em, ip, user_agent,
+            revogado_em, criado_em
+       FROM sessoes
+      ORDER BY criado_em DESC`
+  );
+  return resultado.linhas;
+}

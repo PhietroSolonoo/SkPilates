@@ -4,6 +4,7 @@ import { obterPool } from './db/pool.js';
 import { registrarHandlerErros } from './lib/errors.js';
 import authPlugin from './plugins/auth.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { sessionsRoutes } from './modules/auth/sessions.routes.js';
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -42,6 +43,7 @@ export async function buildApp() {
   });
 
   await app.register(authRoutes, { prefix: '/auth' });
+  await app.register(sessionsRoutes, { prefix: '/sessoes' });
 
   return app;
 }
