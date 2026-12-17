@@ -7,6 +7,10 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { sessionsRoutes } from './modules/auth/sessions.routes.js';
 import { alunosRoutes } from './modules/alunos/alunos.routes.js';
 import { instrutoresRoutes } from './modules/instrutores/instrutores.routes.js';
+import { turmasRoutes } from './modules/turmas/turmas.routes.js';
+import { aulasRoutes } from './modules/aulas/aulas.routes.js';
+import { matriculasRoutes } from './modules/matriculas/matriculas.routes.js';
+import { presencasRoutes } from './modules/presencas/presencas.routes.js';
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -48,6 +52,10 @@ export async function buildApp() {
   await app.register(sessionsRoutes, { prefix: '/sessoes' });
   await app.register(alunosRoutes, { prefix: '/alunos' });
   await app.register(instrutoresRoutes, { prefix: '/instrutores' });
+  await app.register(turmasRoutes, { prefix: '/turmas' });
+  await app.register(aulasRoutes, { prefix: '/aulas' });
+  await app.register(matriculasRoutes, { prefix: '/matriculas' });
+  await app.register(presencasRoutes, { prefix: '/presencas' });
 
   return app;
 }
