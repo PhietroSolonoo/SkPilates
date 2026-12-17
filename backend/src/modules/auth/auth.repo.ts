@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import oracledb from 'oracledb';
 import { executar, executarNaConexao } from '../../db/query.js';
 
@@ -85,27 +86,27 @@ export async function inserirSessao(
   },
   conn?: oracledb.Connection
 ): Promise<string> {
+  const id = randomUUID();
   const sql = `
-    INSERT INTO sessoes (usuario_id, token_hash, expira_em, ip, user_agent)
-    VALUES (:usuario_id, :token_hash, :expira_em, :ip, :user_agent)
-    RETURNING id INTO :id
+    INSERT INTO sessoes (id, usuario_id, token_hash, expira_em, ip, user_agent)
+    VALUES (:id, :usuario_id, :token_hash, :expira_em, :ip, :user_agent)
   `;
   const binds = {
+    id,
     usuario_id: dados.usuarioId,
     token_hash: dados.tokenHash,
     expira_em: dados.expiraEm,
     ip: dados.ip ?? null,
     user_agent: dados.userAgent ?? null,
-    id: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 36 },
   };
 
   if (conn) {
-    const r = await executarNaConexao(conn, sql, binds);
-    return (r.outBinds?.id as string) ?? '';
+    await executarNaConexao(conn, sql, binds);
+    return id;
   }
 
-  const r = await executar(sql, binds);
-  return (r.outBinds?.id as string) ?? '';
+  await executar(sql, binds);
+  return id;
 }
 
 export async function buscarSessaoAtivaPorHash(
