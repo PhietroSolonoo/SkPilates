@@ -1,0 +1,48 @@
+.validacao-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--esp-5);
+  background: var(--cor-fundo);
+}
+
+.validacao-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--cor-creme);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  box-shadow: var(--sombra-card);
+  padding: var(--esp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.validacao-card h1 {
+  font-size: 32px;
+}
+
+.validacao-card p {
+  color: var(--cor-texto);
+}
+
+.validacao-dica {
+  color: var(--cor-texto-suave) !important;
+  font-size: 14px;
+}
+
+.botao-oliva {
+  background: var(--cor-oliva);
+  color: var(--cor-creme);
+  border: none;
+  border-radius: var(--raio-pill);
+  padding: var(--esp-3) var(--esp-5);
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.botao-oliva:hover {
+  background: var(--cor-oliva-escuro);
+}
