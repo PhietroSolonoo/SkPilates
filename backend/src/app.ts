@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
 import { obterPool } from './db/pool.js';
+import { loggerConfig } from './config/logger.js';
 import { registrarHandlerErros } from './lib/errors.js';
 import securityPlugin from './plugins/security.js';
 import csrfPlugin from './plugins/csrf.js';
@@ -17,7 +18,7 @@ import { reposicoesRoutes } from './modules/reposicoes/reposicoes.routes.js';
 import { pagamentosRoutes } from './modules/pagamentos/pagamentos.routes.js';
 
 export async function buildApp() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: loggerConfig });
 
   registrarHandlerErros(app);
 
