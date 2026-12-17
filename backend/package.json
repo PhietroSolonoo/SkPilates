@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@fastify/cookie": "latest",
-    "@fastify/cors": "latest",
-    "@fastify/helmet": "latest",
-    "@fastify/rate-limit": "latest",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
     "argon2": "latest",
     "dotenv": "latest",
     "fastify": "latest",

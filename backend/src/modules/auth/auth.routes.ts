@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { ErroValidacao } from '../../lib/errors.js';
+import { emitirCookieCsrf, CSRF_COOKIE_NAME } from '../../plugins/csrf.js';
 import * as authService from './auth.service.js';
 
 const loginSchema = z.object({
@@ -66,6 +67,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
 
     definirCookieSessao(reply, resultado.token!, resultado.expiraEm!);
+    emitirCookieCsrf(reply);
     return reply.status(200).send({
       requerMfa: false,
       usuario: resultado.usuario,
@@ -85,6 +87,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     );
 
     definirCookieSessao(reply, resultado.token, resultado.expiraEm);
+    emitirCookieCsrf(reply);
     return reply.status(200).send({ usuario: resultado.usuario });
   });
 
@@ -100,6 +103,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       await authService.logout(sessaoId, usuarioId, ip, userAgent);
 
       reply.clearCookie(env.SESSION_COOKIE_NAME, { path: '/' });
+      reply.clearCookie(CSRF_COOKIE_NAME, { path: '/' });
       return reply.status(204).send();
     }
   );
@@ -133,4 +137,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return { usuario: request.usuario };
     }
   );
+
+  app.get('/csrf', async (request, reply) => {
+    const existente = request.cookies[CSRF_COOKIE_NAME];
+    const token = existente ?? emitirCookieCsrf(reply);
+    return reply.status(200).send({ csrfToken: token });
+  });
 }
